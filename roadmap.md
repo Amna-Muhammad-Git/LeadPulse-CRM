@@ -1,0 +1,6 @@
+# LeadPulse roadmap
+
+- [ ] Build the landing page and `/app` CRM screens with responsive interactions.
+- [ ] Add seeded demo data, local state, chat simulation, help assistant, and reset behavior.
+- [ ] Add focused logic tests and route metadata.
+- [ ] Verify desktop/mobile workflows, preview logs, and commit the finished work.
