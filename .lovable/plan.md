@@ -5,6 +5,7 @@
 - Build the CRM views: Dashboard, draggable Pipeline, searchable/filterable/sortable Leads table, and a three-tab Lead drawer.
 - Add the scripted website chat, keyword-based built-in help guide, task completion, reset confirmation, and responsive interactions; UI copy will not call either feature AI.
 - Use the plain-text LeadPulse wordmark consistently and collapse the landing navigation below 768px.
+- Add a hover/click mega-menu for Pipeline, Leads, Dashboard, and Assistant with icons and one-line descriptions, plus a short Pricing section linked from navigation.
 
 ## Data and behavior
 - Keep the demo entirely client-side with seeded data modules and browser-local state; do not add authentication, backend services, or external AI.
