@@ -31,3 +31,4 @@ use the editor.
 
 ## Project architecture
 - Keep LeadPulse behavior client-side with seeded data modules and local state; the demo intentionally has no backend, authentication, or external AI service.
+- Keep the public landing page and CRM demo as separate route-level experiences, with shared demo behavior in client-side modules so the showcase stays independent of app state.
