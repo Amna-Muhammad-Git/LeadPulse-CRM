@@ -27,12 +27,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CHAT_QUALIFICATION_PROMPTS, CHAT_QUICK_REPLIES } from "@/data/chatScript.js";
 import { DEMO_DATE, DEMO_WEEK_END, SOURCES, STAGES, STORAGE_KEYS } from "@/data/config.js";
 import { SEEDED_LEADS } from "@/data/leads.js";
+import { DEMO_MEETINGS } from "@/data/meetings.js";
 import {
   formatCurrency,
   getAssistantReply,
   getDashboardMetrics,
   getDueThisWeek,
+  getWeekEnd,
+  getWeekRange,
   getLeadSpecificReply,
+  getMeetingReply,
+  getNextBestProspect,
   getStageTotals,
   resetDemoStorage,
   safeParseStored,
@@ -55,13 +60,14 @@ type HelpMessage = {
 const SEEDED_IDS = new Set(SEEDED_LEADS.map((lead) => lead.id));
 const STAGE_DOTS: Record<string, string> = {
   "New Inquiry": "bg-stage-new",
-  "AI Qualified": "bg-stage-qualified",
+  "Qualified": "bg-stage-qualified",
   "Demo Booked": "bg-stage-demo",
   "Proposal Sent": "bg-stage-proposal",
   "Closed Won": "bg-stage-won",
   "Closed Lost": "bg-muted-foreground",
 };
 const HELP_QUESTIONS = [
+  "How many meetings are scheduled today?",
   "How do I add a lead?",
   "Where can I find follow-up tasks?",
   "What do the dashboard numbers mean?",
@@ -163,14 +169,23 @@ function DashboardView({ leads, tasks, onOpenLead, onToggleTask }: {
   const activity = leads.flatMap((lead) => lead.events.map((event) => ({ lead, event })))
     .sort((a, b) => b.event.timestamp.localeCompare(a.event.timestamp)).slice(0, 6);
   const dueTasks = getDueThisWeek(tasks).slice(0, 6);
+  const recommendation = getNextBestProspect(leads, tasks);
+  const weekStart = new Date(`${getWeekRange(DEMO_DATE).start}T00:00:00Z`);
+  const weekEnd = getWeekEnd(DEMO_DATE);
 
   return (
     <div className="space-y-7">
+      {recommendation && <section className="rounded-xl border border-primary/25 bg-primary/[0.04] p-4 sm:p-5">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-primary">Next best prospect · sample recommendation</p><h2 className="mt-2 text-lg font-semibold">{recommendation.lead.company}</h2><p className="mt-1 text-sm text-muted-foreground">{recommendation.lead.contact} · {recommendation.lead.stage} · {formatCurrency(recommendation.lead.dealValue)}</p><p className="mt-3 text-sm"><span className="font-medium">Why now:</span> {recommendation.reasons.join(" · ")}</p><p className="mt-1 text-xs text-muted-foreground">Suggested next step: {recommendation.nextStep}</p></div>
+          <Button className="shrink-0" onClick={() => onOpenLead(recommendation.lead.id)}>Review lead <ArrowRight className="size-4" /></Button>
+        </div>
+      </section>}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard label="Open pipeline value" value={metrics.openPipelineValue} currency caption="Across active opportunities" icon={BarChart3} />
-        <MetricCard label="New leads this week" value={metrics.newThisWeek} caption="Since Monday, November 23" icon={Plus} />
+        <MetricCard label="New leads this week" value={metrics.newThisWeek} caption={`Since ${dateLabel(weekStart.toISOString())}`} icon={Plus} />
         <MetricCard label="Win rate" value={metrics.winRate} suffix="%" caption={`${metrics.closedCount} closed opportunities`} icon={Check} />
-        <MetricCard label="Follow-ups due" value={metrics.followUpsDue} caption="Due by November 26" icon={ListChecks} />
+        <MetricCard label="Follow-ups due" value={metrics.followUpsDue} caption={`Due through ${dateLabel(`${DEMO_DATE}T00:00:00`)}`} icon={ListChecks} />
       </div>
 
       <section className="rounded-xl border border-border bg-card p-4 sm:p-6">
@@ -203,7 +218,7 @@ function DashboardView({ leads, tasks, onOpenLead, onToggleTask }: {
           </div>
         </section>
         <section className="rounded-xl border border-border bg-card p-4 sm:p-6">
-          <div className="mb-4 flex items-center justify-between"><div><h2 className="text-base font-semibold">Due this week</h2><p className="mt-1 text-xs text-muted-foreground">Open follow-ups through November 29</p></div><ListChecks className="size-4 text-muted-foreground" /></div>
+          <div className="mb-4 flex items-center justify-between"><div><h2 className="text-base font-semibold">Due this week</h2><p className="mt-1 text-xs text-muted-foreground">Open follow-ups through {dateLabel(`${weekEnd}T00:00:00`)}</p></div><ListChecks className="size-4 text-muted-foreground" /></div>
           <div className="divide-y divide-border">
             {dueTasks.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">No open follow-ups this week.</p>}
             {dueTasks.map((task) => {
@@ -237,7 +252,7 @@ function LeadCard({ lead, isNew, onOpen }: { lead: LeadRecord; isNew: boolean; o
     >
       <div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="truncate text-sm font-semibold">{lead.company}</h3><p className="mt-1 truncate text-xs text-muted-foreground">{lead.contact} · {lead.role}</p></div><span className="shrink-0 rounded-md bg-primary/10 px-2 py-1 font-mono text-[10px] text-primary">{lead.intentScore}%</span></div>
       <div className="mt-4 flex items-center justify-between gap-2"><span className="font-mono text-xs font-medium">{formatCurrency(lead.dealValue)}</span><span className="truncate rounded-md bg-muted px-2 py-1 text-[10px] text-muted-foreground">{lead.source}</span></div>
-      <div className="mt-3 flex items-center justify-between text-[10px] text-muted-foreground"><span>{isNew ? "Just now" : dateLabel(lead.lastActivityAt)}</span><span className="flex items-center gap-1"><span className={`size-1.5 rounded-full ${STAGE_DOTS[lead.stage] ?? "bg-muted-foreground"}`} />{lead.intentScore}% match</span></div>
+      <div className="mt-3 flex items-center justify-between text-[10px] text-muted-foreground"><span>{isNew ? "Just now" : dateLabel(lead.lastActivityAt)}</span><span className="flex items-center gap-1"><span className={`size-1.5 rounded-full ${STAGE_DOTS[lead.stage] ?? "bg-muted-foreground"}`} />{lead.intentScore}% sample fit</span></div>
     </article>
   );
 }
@@ -302,7 +317,7 @@ function LeadsTableView({ leads, onOpenLead }: { leads: LeadRecord[]; onOpenLead
 
   const headers: { key: SortKey; label: string }[] = [
     { key: "company", label: "Company" }, { key: "contact", label: "Contact" }, { key: "stage", label: "Stage" },
-    { key: "dealValue", label: "Deal value" }, { key: "intentScore", label: "Score" }, { key: "source", label: "Source" }, { key: "lastActivityAt", label: "Last activity" },
+    { key: "dealValue", label: "Deal value" }, { key: "intentScore", label: "Sample fit" }, { key: "source", label: "Source" }, { key: "lastActivityAt", label: "Last activity" },
   ];
 
   return (
@@ -315,8 +330,8 @@ function LeadsTableView({ leads, onOpenLead }: { leads: LeadRecord[]; onOpenLead
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3">
-        <span className="text-xs font-medium text-muted-foreground">Score range</span><span className="font-mono text-xs">{scoreRange[0] ?? 0}</span>
-        <Slider min={0} max={100} step={1} value={scoreRange} onValueChange={(value) => { const low = value[0]; const high = value[1]; if (low !== undefined && high !== undefined) setScoreRange([low, high]); }} className="max-w-56 flex-1" aria-label="Filter by intent score" />
+        <span className="text-xs font-medium text-muted-foreground">Sample fit range</span><span className="font-mono text-xs">{scoreRange[0] ?? 0}</span>
+        <Slider min={0} max={100} step={1} value={scoreRange} onValueChange={(value) => { const low = value[0]; const high = value[1]; if (low !== undefined && high !== undefined) setScoreRange([low, high]); }} className="max-w-56 flex-1" aria-label="Filter by sample fit score" />
         <span className="font-mono text-xs">{scoreRange[1] ?? 100}</span><span className="ml-auto text-xs text-muted-foreground">{filtered.length} results</span>
       </div>
       <div className="lp-scrollbar overflow-x-auto">
@@ -363,7 +378,7 @@ function LeadDrawer({ lead, tasks, onClose, onMoveLead, onToggleTask, onAddTask,
         <div className="flex items-center gap-3 border-b border-border px-5 py-3 sm:px-6">
           <span className={`size-2 rounded-full ${STAGE_DOTS[lead.stage] ?? "bg-muted-foreground"}`} />
           <Select value={lead.stage} onValueChange={(stage) => onMoveLead(lead.id, stage)}><SelectTrigger className="h-8 w-full max-w-[190px]"><SelectValue /></SelectTrigger><SelectContent>{STAGES.map((stage: string) => <SelectItem key={stage} value={stage}>{stage}</SelectItem>)}</SelectContent></Select>
-          <span className="ml-auto rounded-md bg-primary/10 px-2.5 py-1 font-mono text-xs text-primary">{lead.intentScore}% match</span>
+          <span className="ml-auto rounded-md bg-primary/10 px-2.5 py-1 font-mono text-xs text-primary">{lead.intentScore}% sample fit</span>
         </div>
         <div className="flex gap-1 border-b border-border px-4 py-2 sm:px-5">
           {(["summary", "timeline", "tasks"] as DrawerTab[]).map((name) => <Button key={name} variant="ghost" size="sm" onClick={() => setTab(name)} className={`capitalize ${tab === name ? "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary" : "text-muted-foreground"}`}>{name}</Button>)}
@@ -371,7 +386,7 @@ function LeadDrawer({ lead, tasks, onClose, onMoveLead, onToggleTask, onAddTask,
         <div className="lp-scrollbar flex-1 overflow-y-auto px-5 py-5 sm:px-6">
           {tab === "summary" && (
             <div className="space-y-6">
-              <section><h3 className="text-sm font-semibold">Lead summary</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{getSummary(lead)}</p><p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">Summary generated on {timestampLabel(`${DEMO_DATE}T09:00:00`)} from {lead.source} activity on {dateLabel(lead.lastActivityAt)}.</p></section>
+              <section><h3 className="text-sm font-semibold">Lead summary</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{getSummary(lead)}</p><p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">Sample summary dated {dateLabel(`${DEMO_DATE}T00:00:00`)} from {lead.source} activity on {dateLabel(lead.lastActivityAt)}.</p></section>
               <section className="rounded-lg border border-border bg-card p-4"><p className="text-xs font-medium text-muted-foreground">Next step</p><p className="mt-1 text-sm font-medium">{lead.nextStep}</p><p className="mt-1 font-mono text-[10px] text-muted-foreground">Due {dateLabel(lead.nextStepDue)}</p></section>
               <section className="rounded-lg border border-border bg-muted/40 p-4"><div className="flex items-center justify-between gap-2"><h3 className="text-sm font-semibold">Suggested follow-up email</h3><Button variant="outline" size="sm" onClick={() => { onCopy(email); notify("Email copied to clipboard."); }}><Copy className="size-3.5" /> Copy</Button></div><pre className="lp-scrollbar mt-3 max-h-52 overflow-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-muted-foreground">{email}</pre></section>
             </div>
@@ -455,10 +470,10 @@ function HelpPanel({ open, messages, onClose, onAsk, onAction }: {
   const submit = (value: string) => { if (!value.trim()) return; onAsk(value.trim()); setQuestion(""); };
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col border border-border bg-background shadow-2xl shadow-foreground/15 md:inset-auto md:bottom-5 md:right-5 md:h-[min(640px,85vh)] md:w-[380px] md:rounded-xl" role="dialog" aria-modal="true" aria-label="LeadPulse Help">
-      <header className="flex items-start justify-between border-b border-border px-4 py-4"><div><h2 className="text-sm font-semibold">LeadPulse Help</h2><p className="mt-1 text-xs text-muted-foreground">Answers come from the built-in guide.</p></div><Button variant="ghost" size="icon" onClick={onClose} aria-label="Close help"><X /></Button></header>
+    <div className="fixed inset-0 z-40 flex flex-col border border-border bg-background shadow-2xl shadow-foreground/15 md:inset-auto md:bottom-5 md:right-5 md:h-[min(640px,85vh)] md:w-[380px] md:rounded-xl" role="dialog" aria-modal="true" aria-label="LeadPulse CRM Assistant">
+      <header className="flex items-start justify-between border-b border-border px-4 py-4"><div><h2 className="text-sm font-semibold">LeadPulse CRM Assistant</h2><p className="mt-1 text-xs text-muted-foreground">Ask about leads, follow-ups, and sample meetings.</p></div><Button variant="ghost" size="icon" onClick={onClose} aria-label="Close CRM assistant"><X /></Button></header>
       <div className="lp-scrollbar flex-1 space-y-3 overflow-y-auto p-4">
-        {messages.length === 0 && <><div className="max-w-[92%] rounded-lg border border-border bg-card p-3 text-sm leading-relaxed">Hi, I can help with the sample CRM. What would you like to know?</div><div className="space-y-2">{HELP_QUESTIONS.map((item) => <Button key={item} variant="outline" className="h-auto w-full justify-start whitespace-normal py-2 text-left text-xs" onClick={() => submit(item)}>{item}</Button>)}</div></>}
+        {messages.length === 0 && <><div className="max-w-[92%] rounded-lg border border-border bg-card p-3 text-sm leading-relaxed">Hi, I can answer questions using the sample CRM data. Try asking about today’s meetings, a lead’s next step, or how a workflow works.</div><div className="space-y-2">{HELP_QUESTIONS.map((item) => <Button key={item} variant="outline" className="h-auto w-full justify-start whitespace-normal py-2 text-left text-xs" onClick={() => submit(item)}>{item}</Button>)}</div></>}
         {messages.map((message) => (
           <div key={message.id} className={`max-w-[94%] rounded-lg border p-3 ${message.role === "visitor" ? "ml-auto border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}>
             <p className="whitespace-pre-line text-sm leading-relaxed">{message.text}</p>
@@ -467,7 +482,7 @@ function HelpPanel({ open, messages, onClose, onAsk, onAction }: {
           </div>
         ))}
       </div>
-      <form className="flex items-center gap-2 border-t border-border p-3" onSubmit={(event) => { event.preventDefault(); submit(question); }}><Input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask a question" aria-label="Ask LeadPulse Help" /><Button type="submit" size="icon" aria-label="Send question"><Send /></Button></form>
+      <form className="flex items-center gap-2 border-t border-border p-3" onSubmit={(event) => { event.preventDefault(); submit(question); }}><Input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask about leads, tasks, or meetings" aria-label="Ask the LeadPulse CRM assistant" /><Button type="submit" size="icon" aria-label="Send question"><Send /></Button></form>
     </div>
   );
 }
@@ -548,7 +563,7 @@ export function LeadPulseApp({ initialView = "pipeline", initialHelp = false }: 
       role: "New contact",
       email,
       dealValue: prompt.includes("25-person") ? 25000 : 18000,
-      stage: "AI Qualified",
+      stage: "Qualified",
       source: "Website chat",
       intentScore: 88,
       createdAt: at,
@@ -583,15 +598,16 @@ export function LeadPulseApp({ initialView = "pipeline", initialHelp = false }: 
   };
 
   const askHelp = (question: string) => {
-    const leadReply = getLeadSpecificReply(question, leads, tasks);
+    const meetingReply = getMeetingReply(question, leads, DEMO_MEETINGS);
+    const leadReply = meetingReply ? null : getLeadSpecificReply(question, leads, tasks);
     const reply = getAssistantReply(question);
-    const action = !leadReply && "action" in reply ? reply.action : undefined;
-    const suggestions = !leadReply && "suggestions" in reply ? reply.suggestions : undefined;
+    const action = !meetingReply && !leadReply && "action" in reply ? reply.action : undefined;
+    const suggestions = !meetingReply && !leadReply && "suggestions" in reply ? reply.suggestions : undefined;
     const visitorMessage: HelpMessage = { id: crypto.randomUUID(), role: "visitor", text: question };
     const guideMessage: HelpMessage = {
       id: crypto.randomUUID(),
       role: "guide",
-      text: leadReply ?? reply.answer,
+      text: meetingReply ?? leadReply ?? reply.answer,
       ...(action ? { action } : {}),
       ...(suggestions ? { suggestions } : {}),
     };
@@ -628,7 +644,7 @@ export function LeadPulseApp({ initialView = "pipeline", initialHelp = false }: 
       </header>
       <div className="border-b border-border bg-primary/5 px-4 py-2 text-center text-xs text-muted-foreground">Sample data for demonstration</div>
       <div className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 sm:py-8">
-        <div className="mb-6 flex items-end justify-between gap-3"><div><div className="flex items-center gap-2"><PageIcon className="size-4 text-primary" /><h1 className="text-2xl font-semibold">{pageMeta.title}</h1></div><p className="mt-1 text-sm text-muted-foreground">{pageMeta.subtitle}</p></div><span className="hidden font-mono text-xs text-muted-foreground sm:block">November 26, 2026</span></div>
+        <div className="mb-6 flex items-end justify-between gap-3"><div><div className="flex items-center gap-2"><PageIcon className="size-4 text-primary" /><h1 className="text-2xl font-semibold">{pageMeta.title}</h1></div><p className="mt-1 text-sm text-muted-foreground">{pageMeta.subtitle}</p></div><span className="hidden font-mono text-xs text-muted-foreground sm:block">{dateLabel(`${DEMO_DATE}T00:00:00`)}</span></div>
         {page === "dashboard" && <DashboardView leads={leads} tasks={tasks} onOpenLead={setSelectedLeadId} onToggleTask={toggleTask} />}
         {page === "pipeline" && <PipelineView leads={leads} newlyAddedId={newlyAddedId} onOpenLead={setSelectedLeadId} onMoveLead={moveLead} />}
         {page === "leads" && <LeadsTableView leads={leads} onOpenLead={setSelectedLeadId} />}

@@ -36,7 +36,7 @@ const menuItems: {
 
 const previewLeads = [
   { company: "Kairo Analytics", contact: "Amina Rahman", stage: "New Inquiry", score: "94%", value: "$42,000" },
-  { company: "Feltline", contact: "Marcus Chen", stage: "AI Qualified", score: "87%", value: "$29,000" },
+  { company: "Feltline", contact: "Marcus Chen", stage: "Qualified", score: "87%", value: "$29,000" },
   { company: "Stackmere", contact: "Joanne Patel", stage: "Demo Booked", score: "81%", value: "$68,000" },
 ];
 
@@ -108,7 +108,7 @@ function ProductPreview() {
         <div className="grid min-h-[310px] grid-cols-3 gap-3 overflow-hidden bg-muted/40 p-3 sm:min-h-[360px] sm:gap-4 sm:p-6">
           {[
             { stage: "New Inquiry", color: "bg-stage-new", count: "2" },
-            { stage: "AI Qualified", color: "bg-stage-qualified", count: "2" },
+            { stage: "Qualified", color: "bg-stage-qualified", count: "2" },
             { stage: "Demo Booked", color: "bg-stage-demo", count: "1" },
           ].map((column, index) => {
             const lead = previewLeads[index];
@@ -279,7 +279,7 @@ export function LandingPage() {
           <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">A lightweight CRM with a built-in help guide and live website chat.</p>
           <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             <Button asChild size="lg"><Link to="/app" search={appSearch}>See the live demo <ArrowRight className="size-4" /></Link></Button>
-            <Button asChild variant="outline" size="lg"><a href="https://www.loom.com/share/replace-this-demo-video" target="_blank" rel="noreferrer">Watch 45s Loom <ArrowUpRight className="size-4" /></a></Button>
+            <Button asChild variant="outline" size="lg"><Link to="/app" search={appSearch}>Explore the workflow <ArrowRight className="size-4" /></Link></Button>
           </div>
         </div>
         <div className="mx-auto mt-14 max-w-6xl px-1 sm:mt-20 sm:px-4"><ProductPreview /></div>
@@ -293,7 +293,7 @@ export function LandingPage() {
           </div>
           <div className="grid gap-5 md:grid-cols-3">
             <FeatureReveal><article className="h-full rounded-xl border border-border bg-card p-5 transition-shadow hover:shadow-md"><FeatureIllustration type="pipeline" /><h3 className="mt-5 text-base font-semibold">Pipeline</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Move deals through a simple board and see the next conversation at a glance.</p></article></FeatureReveal>
-            <FeatureReveal><article className="h-full rounded-xl border border-border bg-card p-5 transition-shadow hover:shadow-md"><FeatureIllustration type="score" /><h3 className="mt-5 text-base font-semibold">Lead scoring</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Scan sample match scores alongside deal value and recent activity.</p></article></FeatureReveal>
+            <FeatureReveal><article className="h-full rounded-xl border border-border bg-card p-5 transition-shadow hover:shadow-md"><FeatureIllustration type="score" /><h3 className="mt-5 text-base font-semibold">Sample fit scores</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Review seeded fit scores alongside deal value, follow-up timing, and recent activity.</p></article></FeatureReveal>
             <FeatureReveal><article className="h-full rounded-xl border border-border bg-card p-5 transition-shadow hover:shadow-md"><FeatureIllustration type="guide" /><h3 className="mt-5 text-base font-semibold">Built-in help guide</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Find answers to common workflow questions without leaving the app.</p></article></FeatureReveal>
           </div>
         </div>

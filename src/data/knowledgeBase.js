@@ -4,7 +4,7 @@ export const KNOWLEDGE_BASE = [
     id: "add-lead",
     question: "How do I add a lead?",
     keywords: ["add", "create", "new", "lead", "website", "chat", "simulate"],
-    answer: "In this scripted prototype, a completed website chat adds a new lead to AI Qualified. Open Simulate website chat in the app bar and finish the short name-and-email flow.",
+    answer: "In this scripted prototype, a completed website chat adds a new lead to Qualified. Open Simulate website chat in the app bar and finish the short name-and-email flow.",
     action: { label: "Simulate website chat", target: "chat" },
   },
   {
@@ -18,7 +18,7 @@ export const KNOWLEDGE_BASE = [
     id: "intent-score",
     question: "What does the intent score mean?",
     keywords: ["intent", "score", "match", "fit", "qualification", "number"],
-    answer: "The intent score is a 0–100 sample match indicator for this demo. It is seeded demo data, not a live prediction, and higher values appear closer to the top of a lead card.",
+    answer: "The fit score is seeded sample data for this demo, not a live AI prediction. The separate priority recommendation uses the sample score, follow-up due date, sales stage, and recent activity to explain who to contact next.",
   },
   {
     id: "summary-generation",
@@ -44,7 +44,7 @@ export const KNOWLEDGE_BASE = [
     id: "dashboard-numbers",
     question: "What do the dashboard numbers mean?",
     keywords: ["dashboard", "numbers", "metrics", "pipeline", "value", "win", "rate", "new", "follow-ups"],
-    answer: "Open pipeline value totals active deals, new leads counts records created during the demo week, win rate compares won deals with closed deals, and follow-ups due counts open tasks due by November 26, 2026.",
+    answer: "Open pipeline value totals active deals, new leads counts records created during the demo week, win rate compares won deals with closed deals, and follow-ups due counts open tasks due by the end of this demo week.",
     action: { label: "Open Dashboard", target: "dashboard" },
   },
   {
@@ -57,7 +57,7 @@ export const KNOWLEDGE_BASE = [
     id: "website-chat",
     question: "How does website chat create leads?",
     keywords: ["website", "chat", "create", "lead", "leads", "scripted", "name", "email", "qualified"],
-    answer: "The chat is a scripted prototype: choose a prompt, enter a name, then a work email. Completing it creates a local lead in AI Qualified and adds a timeline event.",
+    answer: "The chat is a scripted prototype: choose a prompt, enter a name, then a work email. Completing it creates a local lead in Qualified and adds a timeline event.",
     action: { label: "Try the chat", target: "chat" },
   },
   {
@@ -89,8 +89,8 @@ export const KNOWLEDGE_BASE = [
   {
     id: "demo-date",
     question: "What date is the demo using?",
-    keywords: ["date", "demo", "today", "reference", "november", "2026"],
-    answer: "This demo uses November 26, 2026 as its fixed reference date for dashboard follow-ups and summary labels.",
+    keywords: ["date", "demo", "today", "reference", "december", "2026"],
+    answer: "This is a fixed sample snapshot dated December 10, 2026. Seeded values and dates are examples; changes you make are saved in this browser until you reset the demo.",
   },
   {
     id: "data-storage",
@@ -102,7 +102,7 @@ export const KNOWLEDGE_BASE = [
     id: "deal-value",
     question: "How is pipeline value calculated?",
     keywords: ["pipeline", "value", "deal", "amount", "open", "closed", "sum"],
-    answer: "Open pipeline value adds the deal values for leads that are not in Closed Won. Stage totals on Pipeline show the count and total value for each column.",
+    answer: "Open pipeline value adds deals that are not in Closed Won or Closed Lost. Stage totals on Pipeline show the count and total value for each column.",
     action: { label: "Open Pipeline", target: "pipeline" },
   },
 ];

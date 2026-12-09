@@ -23,11 +23,11 @@ const metricLeads: LeadRecord[] = [
     stage: "New Inquiry",
     source: "Referral",
     intentScore: 70,
-    createdAt: "2026-11-23T09:00:00",
-    lastActivityAt: "2026-11-23T09:00:00",
+    createdAt: "2026-12-07T09:00:00",
+    lastActivityAt: "2026-12-07T09:00:00",
     summaryInputs: "test",
     nextStep: "Follow up",
-    nextStepDue: "2026-11-26",
+    nextStepDue: "2026-12-10",
     events: [],
   },
   {
@@ -40,11 +40,11 @@ const metricLeads: LeadRecord[] = [
     stage: "Closed Won",
     source: "Email",
     intentScore: 90,
-    createdAt: "2026-11-20T09:00:00",
-    lastActivityAt: "2026-11-25T09:00:00",
+    createdAt: "2026-12-04T09:00:00",
+    lastActivityAt: "2026-12-09T09:00:00",
     summaryInputs: "test",
     nextStep: "Onboard",
-    nextStepDue: "2026-11-27",
+    nextStepDue: "2026-12-11",
     events: [],
   },
   {
@@ -57,28 +57,28 @@ const metricLeads: LeadRecord[] = [
     stage: "Closed Lost",
     source: "LinkedIn",
     intentScore: 45,
-    createdAt: "2026-11-19T09:00:00",
-    lastActivityAt: "2026-11-21T09:00:00",
+    createdAt: "2026-12-03T09:00:00",
+    lastActivityAt: "2026-12-05T09:00:00",
     summaryInputs: "test",
     nextStep: "None",
-    nextStepDue: "2026-11-22",
+    nextStepDue: "2026-12-06",
     events: [],
   },
 ];
 
 const metricTasks: TaskRecord[] = [
-  { id: "due", leadId: "open", text: "Follow up", dueDate: "2026-11-26", done: false },
-  { id: "done", leadId: "won", text: "Onboard", dueDate: "2026-11-25", done: true },
-  { id: "later", leadId: "won", text: "Check in", dueDate: "2026-11-27", done: false },
+  { id: "due", leadId: "open", text: "Follow up", dueDate: "2026-12-10", done: false },
+  { id: "done", leadId: "won", text: "Onboard", dueDate: "2026-12-09", done: true },
+  { id: "later", leadId: "won", text: "Check in", dueDate: "2026-12-11", done: false },
 ];
 
 describe("LeadPulse demo rules", () => {
-  it("keeps the five pipeline stages in the requested order and uses the fixed demo date", () => {
-    expect(STAGES).toEqual(["New Inquiry", "AI Qualified", "Demo Booked", "Proposal Sent", "Closed Won"]);
-    expect(DEMO_DATE).toBe("2026-11-26");
+  it("keeps the six pipeline stages in the requested order and uses the fixed demo date", () => {
+    expect(STAGES).toEqual(["New Inquiry", "Qualified", "Demo Booked", "Proposal Sent", "Closed Won", "Closed Lost"]);
+    expect(DEMO_DATE).toBe("2026-12-10");
   });
 
-  it("calculates open value, current-week leads, win rate, and follow-ups through November 26", () => {
+  it("calculates open value, current-week leads, win rate, and follow-ups through December 10", () => {
     expect(getDashboardMetrics(metricLeads, metricTasks)).toEqual({
       openPipelineValue: 12000,
       newThisWeek: 1,
@@ -91,10 +91,11 @@ describe("LeadPulse demo rules", () => {
   it("counts each lead and deal amount in its pipeline stage", () => {
     expect(getStageTotals(metricLeads)).toEqual([
       { stage: "New Inquiry", count: 1, value: 12000 },
-      { stage: "AI Qualified", count: 0, value: 0 },
+      { stage: "Qualified", count: 0, value: 0 },
       { stage: "Demo Booked", count: 0, value: 0 },
       { stage: "Proposal Sent", count: 0, value: 0 },
       { stage: "Closed Won", count: 1, value: 9000 },
+      { stage: "Closed Lost", count: 1, value: 5000 },
     ]);
   });
 
