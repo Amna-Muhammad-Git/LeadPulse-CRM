@@ -181,7 +181,7 @@ export function LandingPage() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paused, setPaused] = useState(false);
   const [phraseIndex, setPhraseIndex] = useState(0);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeTimer = useRef<number | null>(null);
   const phrases = ["next", "close", "follow up", "book"];
 
   useEffect(() => {

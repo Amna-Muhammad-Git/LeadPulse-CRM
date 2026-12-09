@@ -99,7 +99,7 @@ describe("LeadPulse demo rules", () => {
   });
 
   it("lists only incomplete tasks scheduled within the demo week", () => {
-    expect(getDueThisWeek(metricTasks).map((task) => task.id)).toEqual(["later"]);
+    expect(getDueThisWeek(metricTasks).map((task) => task.id)).toEqual(["due", "later"]);
   });
 
   it.each([

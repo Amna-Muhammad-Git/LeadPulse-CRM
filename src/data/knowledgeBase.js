@@ -10,7 +10,7 @@ export const KNOWLEDGE_BASE = [
   {
     id: "move-stage",
     question: "How do I move a lead between stages?",
-    keywords: ["move", "change", "stage", "pipeline", "drag", "drop", "board"],
+    keywords: ["move", "change", "stage", "stages", "lead", "between", "pipeline", "drag", "drop", "board"],
     answer: "On Pipeline, drag a lead card into another column. You can also change its stage from the stage menu in the lead drawer; both actions add an entry to the timeline.",
     action: { label: "Open Pipeline", target: "pipeline" },
   },
@@ -56,7 +56,7 @@ export const KNOWLEDGE_BASE = [
   {
     id: "website-chat",
     question: "How does website chat create leads?",
-    keywords: ["website", "chat", "create", "lead", "scripted", "name", "email", "qualified"],
+    keywords: ["website", "chat", "create", "lead", "leads", "scripted", "name", "email", "qualified"],
     answer: "The chat is a scripted prototype: choose a prompt, enter a name, then a work email. Completing it creates a local lead in AI Qualified and adds a timeline event.",
     action: { label: "Try the chat", target: "chat" },
   },

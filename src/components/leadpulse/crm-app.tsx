@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import {
   ArrowDown,
   ArrowRight,
@@ -586,7 +587,15 @@ export function LeadPulseApp({ initialView = "pipeline", initialHelp = false }: 
     const reply = getAssistantReply(question);
     const action = !leadReply && "action" in reply ? reply.action : undefined;
     const suggestions = !leadReply && "suggestions" in reply ? reply.suggestions : undefined;
-    setHelpMessages((items) => [...items, { id: crypto.randomUUID(), role: "visitor", text: question }, { id: crypto.randomUUID(), role: "guide", text: leadReply ?? reply.answer, ...(action ? { action } : {}), ...(suggestions ? { suggestions } : {}) }].slice(-16));
+    const visitorMessage: HelpMessage = { id: crypto.randomUUID(), role: "visitor", text: question };
+    const guideMessage: HelpMessage = {
+      id: crypto.randomUUID(),
+      role: "guide",
+      text: leadReply ?? reply.answer,
+      ...(action ? { action } : {}),
+      ...(suggestions ? { suggestions } : {}),
+    };
+    setHelpMessages((items) => [...items, visitorMessage, guideMessage].slice(-16));
   };
 
   const runHelpAction = (target: string) => {
