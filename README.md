@@ -1,4 +1,4 @@
-# LeadPulse — Next Best Prospect
+# LeadPulse 
 
 **A portfolio MVP prototype for helping small B2B teams decide which prospect to follow up with next.**
 
